@@ -1,65 +1,67 @@
+from __future__ import annotations
+
+from typing import List, Union
+
+
 class File:
-    def __init__(self, name, extension, size):
+    def __init__(self, name: str, extension: str, size: int) -> None:
         self._name = name
         self._extension = extension
         self._size = size
         print(f"Створено файл {self.full_name}")
 
-    def __del__(self):
-        print(f"Видалено файл {self.full_name}")
-
     @property
-    def name(self):
+    def name(self) -> str:
         return self._name
 
     @property
-    def extension(self):
+    def extension(self) -> str:
         return self._extension
 
     @property
-    def size(self):
+    def size(self) -> int:
         return self._size
 
     @property
-    def full_name(self):
+    def full_name(self) -> str:
         return f"{self._name}.{self._extension}"
 
-    def print_tree(self, indent=0):
+    def print_tree(self, indent: int = 0) -> None:
         print("    " * indent + f"- {self.full_name} ({self._size} КБ)")
 
-    def longest_path(self, path=""):
+    def longest_path(self, path: str = "") -> str:
         return path + self.full_name
 
 
 class Folder:
-    def __init__(self, name):
+    def __init__(self, name: str) -> None:
         self._name = name
-        self._items = []
+        self._items: List[FileSystemItem] = []
         print(f"Створено папку {self._name}")
 
-    def __del__(self):
-        print(f"Видалено папку {self._name}")
-
     @property
-    def name(self):
+    def name(self) -> str:
         return self._name
 
     @property
-    def items(self):
-        return self._items
+    def items(self) -> List[FileSystemItem]:
+        return list(self._items)
 
-    def add(self, item):
+    def add(self, item: FileSystemItem) -> None:
         self._items.append(item)
 
-    def remove(self, item):
+    def remove(self, item: FileSystemItem) -> None:
         self._items.remove(item)
+        kind = "файл" if isinstance(item, File) else "папку"
+        item_name = item.full_name if isinstance(item, File) else item.name
+        print(f"Видалено {kind} {item_name}")
 
-    def print_tree(self, indent=0):
+    def print_tree(self, indent: int = 0) -> None:
         print("    " * indent + f"+ {self._name}/")
         for item in self._items:
             item.print_tree(indent + 1)
 
-    def longest_path(self, path=""):
+    def longest_path(self, path: str = "") -> str:
         path += self._name + "/"
         best = path
         for item in self._items:
@@ -69,7 +71,10 @@ class Folder:
         return best
 
 
-def main():
+FileSystemItem = Union[File, Folder]
+
+
+def main() -> None:
     root = Folder("root")
     docs = Folder("Documents")
     work = Folder("Work")
@@ -102,11 +107,10 @@ def main():
 
     print("\nІмена всіх об'єктів у папці:")
     for item in my_folder.items:
-        print(item.full_name)
+        print(item.full_name if isinstance(item, File) else item.name)
 
     print("\nЗавершення програми:")
 
 
 if __name__ == "__main__":
     main()
-
